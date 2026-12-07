@@ -104,8 +104,12 @@ const GENERIC_FILENAMES = new Set([
   'main.py',
 ]);
 
+const anyPath = (p) => (/^[a-z]:[\\/]|\\/i.test(String(p || '')) ? path.win32 : path);
+const anyBasename = (p) => anyPath(p).basename(String(p || ''));
+const anyDirname = (p) => anyPath(p).dirname(String(p || ''));
+
 export function isSensitiveFileName(fileName, filePath = '') {
-  const base = path.basename(String(fileName || filePath || '').trim()).toLowerCase();
+  const base = anyBasename(String(fileName || filePath || '').trim()).toLowerCase();
   if (!base) return false;
   if (
     base === '.env' ||
@@ -131,11 +135,11 @@ export function isSensitiveFileName(fileName, filePath = '') {
 export function extractParentFolder(filePath, workspaceDir = '') {
   const cleanFile = String(filePath || '').replace(/^file:\/\/\//i, '').trim();
   if (!cleanFile) return '';
-  const dir = path.dirname(cleanFile);
+  const dir = anyDirname(cleanFile);
   if (!dir || dir === '.' || dir === cleanFile) return '';
-  const parent = path.basename(dir);
+  const parent = anyBasename(dir);
   if (!parent || parent === '.' || /^[a-z]:$/i.test(parent)) return '';
-  const wsBase = workspaceDir ? path.basename(String(workspaceDir).replace(/[\\/]+$/, '')) : '';
+  const wsBase = workspaceDir ? anyBasename(String(workspaceDir).replace(/[\\/]+$/, '')) : '';
   if (wsBase && parent.toLowerCase() === wsBase.toLowerCase()) return '';
   return parent;
 }
@@ -150,7 +154,7 @@ export function formatDisplayFileName(fileName, filePath = '', workspaceDir = ''
 }
 
 export function classifyFileRole(fileName, filePath = '') {
-  const base = path.basename(String(fileName || filePath || '').trim()).toLowerCase();
+  const base = anyBasename(String(fileName || filePath || '').trim()).toLowerCase();
   const normPath = String(filePath || '').replace(/\\/g, '/').toLowerCase();
   if (!base) return null;
   if (
@@ -184,7 +188,7 @@ export function classifyFileRole(fileName, filePath = '') {
 }
 
 export function detectLanguageFromFileName(fileName) {
-  const base = path.basename(String(fileName || '').trim()).toLowerCase();
+  const base = anyBasename(String(fileName || '').trim()).toLowerCase();
   if (!base) return '';
   if (BASENAME_LANGUAGE_MAP[base]) return BASENAME_LANGUAGE_MAP[base];
   const ext = path.extname(base);
@@ -259,7 +263,7 @@ export function extractWorkspaceDir(state) {
   for (const raw of candidates) {
     const cleaned = String(raw || '').replace(/^file:\/\/\//i, '').replace(/[\\/]+$/, '').trim();
     if (!cleaned) continue;
-    const base = path.basename(cleaned);
+    const base = anyBasename(cleaned);
     // Ignore generic OS root or user profile root as a "workspace"
     if (!base || base === '.' || /^[a-z]:$/i.test(base)) continue;
     return cleaned;
@@ -280,7 +284,7 @@ export function extractAllWorkspaceNames(state) {
   for (const raw of candidates) {
     const cleaned = String(raw || '').replace(/^file:\/\/\//i, '').replace(/[\\/]+$/, '').trim();
     if (!cleaned) continue;
-    const base = path.basename(cleaned);
+    const base = anyBasename(cleaned);
     if (!base || base === '.' || /^[a-z]:$/i.test(base)) continue;
     const lower = base.toLowerCase();
     if (seen.has(lower)) continue;
@@ -292,7 +296,7 @@ export function extractAllWorkspaceNames(state) {
 
 export function extractWorkspaceName(state) {
   const dir = extractWorkspaceDir(state);
-  return dir ? path.basename(dir) : '';
+  return dir ? anyBasename(dir) : '';
 }
 
 export function formatContextTokens(tokens) {
@@ -344,7 +348,7 @@ function extractFileInfoFromToolCall(toolCall) {
   const direct = args.Path || args.path || args.TargetFile || args.AbsolutePath || args.FilePath;
   if (direct) {
     const p = unquoteArg(direct);
-    if (p) return { fileName: path.basename(p), filePath: p };
+    if (p) return { fileName: anyBasename(p), filePath: p };
   }
   // Handle agy-fast apply_edits / quick_outline / read_slices
   if (args.edits) {
@@ -353,11 +357,11 @@ function extractFileInfoFromToolCall(toolCall) {
       const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (Array.isArray(arr) && arr[0]?.path) {
         const p = String(arr[0].path);
-        return { fileName: path.basename(p), filePath: p };
+        return { fileName: anyBasename(p), filePath: p };
       }
     } catch {
       const m = String(raw).match(/"path"\s*:\s*"([^"]+)"/);
-      if (m) return { fileName: path.basename(m[1]), filePath: m[1] };
+      if (m) return { fileName: anyBasename(m[1]), filePath: m[1] };
     }
   }
   if (args.paths) {
@@ -366,11 +370,11 @@ function extractFileInfoFromToolCall(toolCall) {
       const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
       if (Array.isArray(arr) && arr[0]) {
         const p = String(arr[0]);
-        return { fileName: path.basename(p), filePath: p };
+        return { fileName: anyBasename(p), filePath: p };
       }
     } catch {
       const m = String(raw).match(/"([^"]+\.[a-z0-9]{1,8})"/i);
-      if (m) return { fileName: path.basename(m[1]), filePath: m[1] };
+      if (m) return { fileName: anyBasename(m[1]), filePath: m[1] };
     }
   }
   return empty;
@@ -960,7 +964,7 @@ export function resolveActivitySnapshot({
     transcriptSignals ?? readTranscriptTailSignals(safeState.transcriptPath || '');
 
   const workspaceDir = extractWorkspaceDir(safeState);
-  const workspaceName = workspaceDir ? path.basename(workspaceDir) : '';
+  const workspaceName = workspaceDir ? anyBasename(workspaceDir) : '';
   const allWorkspaces = extractAllWorkspaceNames(safeState);
   const appliedWorkspacePreset = resolveWorkspacePreset(workspaceName, rawConfig);
   const config = appliedWorkspacePreset

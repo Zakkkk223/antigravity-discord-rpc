@@ -184,12 +184,15 @@ export function buildRepoFileUrl(repoUrl, branch, workspaceDir, targetFilePath) 
   if (!cleanRepo || !cleanBranch || !workspaceDir || !targetFilePath) return '';
   if (cleanBranch.startsWith('tag:')) return '';
   try {
-    const absRoot = path.resolve(String(workspaceDir).replace(/^file:\/\/\//i, ''));
-    const absFile = path.resolve(String(targetFilePath).replace(/^file:\/\/\//i, ''));
-    const rel = path.relative(absRoot, absFile);
-    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return '';
+    const rawRoot = String(workspaceDir).replace(/^file:\/\/\//i, '');
+    const rawFile = String(targetFilePath).replace(/^file:\/\/\//i, '');
+    const pImpl = /^[a-z]:[\\/]|\\/i.test(rawRoot) || /^[a-z]:[\\/]|\\/i.test(rawFile) ? path.win32 : path;
+    const absRoot = pImpl.resolve(rawRoot);
+    const absFile = pImpl.resolve(rawFile);
+    const rel = pImpl.relative(absRoot, absFile);
+    if (!rel || rel.startsWith('..') || pImpl.isAbsolute(rel)) return '';
     const relPosix = rel
-      .split(path.sep)
+      .split(pImpl.sep)
       .filter(Boolean)
       .map((seg) => encodeURIComponent(seg))
       .join('/');
