@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Validate JSON manifests & required icon assets
+        shell: node {0}
+        run: |
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+
+          for (const file of ['plugin.json', 'mcp_config.json', 'hooks.json', 'sidecars/panel/sidecar.json']) {
+            const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+            assert.ok(parsed && typeof parsed === 'object', `${file} must be a JSON object`);
+          }
+
+          const plugin = JSON.parse(fs.readFileSync('plugin.json', 'utf8'));
+          assert.equal(plugin.name, 'discord-rpc');
+          assert.ok(fs.existsSync(plugin.logo), `Missing logo: ${plugin.logo}`);
+
+          const variants = ['color', 'white', 'dark'];
+          const states = ['original', 'working', 'blocked', 'waiting', 'idle'];
+          for (const v of variants) {
+            for (const s of states) {
+              assert.ok(fs.existsSync(`assets/discord/agy_${v}_${s}.png`), `Missing agy_${v}_${s}.png`);
+              assert.ok(fs.existsSync(`assets/discord/agy_${v}_${s}.svg`), `Missing agy_${v}_${s}.svg`);
+            }
+          }
+          for (const s of ['working', 'blocked', 'waiting', 'idle']) {
+            assert.ok(fs.existsSync(`assets/discord/badge_${s}.png`), `Missing badge_${s}.png`);
+            assert.ok(fs.existsSync(`assets/discord/badge_${s}.svg`), `Missing badge_${s}.svg`);
+          }
+          console.log('All manifests and 38 icon assets verified.');
+
+      - name: Syntax check all JS/MJS modules
+        shell: bash
+        run: |
+          node --check shared/store.mjs
+          node --check scripts/discord-ipc.mjs
+          node --check scripts/git-info.mjs
+          node --check scripts/stack-detector.mjs
+          node --check scripts/instance-lock.mjs
+          node --check scripts/update-checker.mjs
+          node --check scripts/state-parser.mjs
+          node --check scripts/hook-update.mjs
+          node --check scripts/daemon.mjs
+          node --check sidecars/panel/main.mjs
+          node --check sidecars/panel/app.js
+
+      - name: Run unit and integration tests
+        run: node --test test/rpc.test.mjs

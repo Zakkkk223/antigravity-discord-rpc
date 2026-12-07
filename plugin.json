@@ -1,0 +1,18 @@
+{
+  "name": "discord-rpc",
+  "displayName": "Discord Rich Presence",
+  "version": "1.0.0",
+  "description": "Plug-and-play, zero-dependency Discord Rich Presence plugin for Google Antigravity with live state badges, sidebar control panel, and privacy controls.",
+  "author": {
+    "name": "Zakkkk223",
+    "url": "https://github.com/Zakkkk223"
+  },
+  "homepage": "https://github.com/Zakkkk223/antigravity-discord-rpc",
+  "repository": "https://github.com/Zakkkk223/antigravity-discord-rpc",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Discord RPC settings panel",
+    "Check Discord Rich Presence connection status",
+    "Hide workspace and file names in Discord Rich Presence"
+  ]
+}

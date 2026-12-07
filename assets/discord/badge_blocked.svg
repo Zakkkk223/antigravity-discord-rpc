@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="badge_blocked_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF3642"/>
+      <stop offset="50%" stop-color="#F51622"/>
+      <stop offset="100%" stop-color="#C90814"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="236" fill="url(#badge_blocked_grad)"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="6"/>
+  
+        <path d="M 226.26 157.87
+                 Q 226.26 137.06 256.00 137.06
+                 Q 285.74 137.06 285.74 157.87
+                 L 277.24 272.99
+                 Q 277.24 281.49 256.00 281.49
+                 Q 234.76 281.49 234.76 272.99 Z" fill="#07090D"/>
+        <circle cx="256.00" cy="349.46" r="30.80" fill="#07090D"/>
+      
+</svg>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Discord Rich Presence</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="container">
+    <header class="header">
+      <div class="header-left">
+        <img id="brand-icon" class="brand-icon" src="/icons/agy_color_original.svg" alt="Antigravity" />
+        <div>
+          <h1 class="title">Discord RPC</h1>
+          <div class="subtitle">Antigravity Rich Presence</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <a id="update-badge" class="update-badge hidden" href="#" target="_blank" rel="noopener noreferrer">Update</a>
+        <div id="status-pill" class="status-pill is-warn">
+          <span class="status-dot"></span>
+          <span id="status-text">Loading...</span>
+        </div>
+      </div>
+    </header>
+    <p id="error-banner" class="error-banner hidden"></p>
+
+    <!-- Live Discord Activity Card Preview -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-label">Live Discord Preview</span>
+        <div class="card-head-right">
+          <span id="save-toast" class="save-toast"></span>
+          <span id="preview-badge-tag" class="mini-tag">Idle</span>
+        </div>
+      </div>
+
+      <div class="discord-card">
+        <div id="preview-activity-header" class="discord-playing">PLAYING A GAME</div>
+        <div class="discord-body">
+          <div class="discord-art-wrap">
+            <img id="preview-large-img" class="discord-large-img" src="/icons/agy_color_idle.svg" alt="Status icon" />
+            <img id="preview-small-img" class="discord-small-img hidden" src="/icons/badge_idle.svg" alt="State badge" />
+          </div>
+          <div class="discord-meta">
+            <div class="discord-app-name">Google Antigravity</div>
+            <div id="preview-details" class="discord-line">Idle · Ready</div>
+            <div id="preview-state" class="discord-line muted">No active workspace</div>
+            <div id="preview-elapsed" class="discord-line muted">00:00 elapsed</div>
+          </div>
+        </div>
+        <div id="preview-buttons" class="discord-buttons hidden"></div>
+        <div id="preview-member-list" class="discord-member-preview"></div>
+      </div>
+
+      <div class="state-strip" role="group" aria-label="State badge preview">
+        <button type="button" class="state-chip is-active" data-state="auto">Auto</button>
+        <button type="button" class="state-chip" data-state="working"><i class="dot dot-working"></i>Working</button>
+        <button type="button" class="state-chip" data-state="blocked"><i class="dot dot-blocked"></i>Blocked</button>
+        <button type="button" class="state-chip" data-state="waiting"><i class="dot dot-waiting"></i>Waiting</button>
+        <button type="button" class="state-chip" data-state="idle"><i class="dot dot-idle"></i>Idle</button>
+        <button type="button" class="state-chip" data-state="original">Original</button>
+      </div>
+    </section>
+
+    <!-- Category Tab Bar -->
+    <nav class="tab-bar" role="tablist" aria-label="Discord RPC categories">
+      <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="display">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Display</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="format">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span>Format</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="privacy">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Privacy</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="system">
+        <svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+        <span>System</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Display Options -->
+    <section class="card tab-panel" data-tab-panel="display">
+      <div class="card-head">
+        <span class="card-label">Display Options</span>
+      </div>
+
+      <div class="toggle-grid">
+        <label class="toggle-tile" title="Send live status to Discord Desktop">
+          <div class="toggle-text">
+            <span class="toggle-title">Rich Presence</span>
+            <span class="toggle-desc">Live Discord status</span>
+          </div>
+          <input id="opt-enabled" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Display active project folder name">
+          <div class="toggle-text">
+            <span class="toggle-title">Workspace</span>
+            <span class="toggle-desc">Active folder name</span>
+          </div>
+          <input id="opt-workspace" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Append active git branch (e.g. main) to workspace">
+          <div class="toggle-text">
+            <span class="toggle-title">Git Branch</span>
+            <span class="toggle-desc">Active branch name</span>
+          </div>
+          <input id="opt-git-branch" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Auto-detect framework / tech stack (e.g. Next.js, Rust, Python)">
+          <div class="toggle-text">
+            <span class="toggle-title">Tech Stack</span>
+            <span class="toggle-desc">Detected framework</span>
+          </div>
+          <input id="opt-tech-stack" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Display file being edited or read (shows language when off)">
+          <div class="toggle-text">
+            <span class="toggle-title">Active File</span>
+            <span class="toggle-desc">File or language</span>
+          </div>
+          <input id="opt-filename" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Display active AI model (e.g. Gemini 4 Neon)">
+          <div class="toggle-text">
+            <span class="toggle-title">AI Model</span>
+            <span class="toggle-desc">Active model name</span>
+          </div>
+          <input id="opt-model" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Append reasoning effort / thinking tier to model name (e.g. XHigh, Thinking)">
+          <div class="toggle-text">
+            <span class="toggle-title">Effort Tier</span>
+            <span class="toggle-desc">Show XHigh / Thinking</span>
+          </div>
+          <input id="opt-effort-tier" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Show live high-level Antigravity agent focus on line 1">
+          <div class="toggle-text">
+            <span class="toggle-title">Agent Focus</span>
+            <span class="toggle-desc">Live task summary</span>
+          </div>
+          <input id="opt-agent-focus" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Show native Discord (current of total) checklist step counter">
+          <div class="toggle-text">
+            <span class="toggle-title">Step Progress</span>
+            <span class="toggle-desc">Native (2 of 5) badge</span>
+          </div>
+          <input id="opt-step-progress" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Display turn count &amp; context size (e.g. Turn 14 · 68k ctx)">
+          <div class="toggle-text">
+            <span class="toggle-title">Session Stats</span>
+            <span class="toggle-desc">Turn &amp; context size</span>
+          </div>
+          <input id="opt-session-stats" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Show Antigravity prompt cache hit ratio (e.g. 98% cache)">
+          <div class="toggle-text">
+            <span class="toggle-title">Cache Hit %</span>
+            <span class="toggle-desc">Prompt cache ratio</span>
+          </div>
+          <input id="opt-cache-stats" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Auto-link git origin + optional 2nd custom button on Discord">
+          <div class="toggle-text">
+            <span class="toggle-title">Profile Buttons</span>
+            <span class="toggle-desc">Repo &amp; custom link</span>
+          </div>
+          <input id="opt-repo-button" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Make details, state &amp; logo clickable links to your public git repo/file">
+          <div class="toggle-text">
+            <span class="toggle-title">Clickable Links</span>
+            <span class="toggle-desc">Link text &amp; logo</span>
+          </div>
+          <input id="opt-clickable-links" type="checkbox" class="switch switch-sm" />
+        </label>
+
+        <label class="toggle-tile" title="Notify in header when a new GitHub release is available">
+          <div class="toggle-text">
+            <span class="toggle-title">Update Alerts</span>
+            <span class="toggle-desc">GitHub release check</span>
+          </div>
+          <input id="opt-updates" type="checkbox" class="switch switch-sm" />
+        </label>
+      </div>
+
+      <div id="repo-button-panel" class="sub-panel vertical hidden">
+        <span id="repo-detected-hint" class="sub-hint">Button 1 (Auto): No public git origin detected.</span>
+        <input id="input-repo-btn-label" type="text" class="text-input" maxlength="32" placeholder="Button 1 label (default: View Repo)" autocomplete="off" />
+        <input id="input-custom-btn-label" type="text" class="text-input" maxlength="32" placeholder="Button 2 label (e.g. My GitHub)" autocomplete="off" />
+        <div class="input-row">
+          <input id="input-custom-btn-url" type="url" class="text-input" placeholder="Button 2 URL (https://github.com/you)" autocomplete="off" spellcheck="false" />
+          <button id="btn-save-custom-url" type="button" class="btn-primary">Save</button>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Activity Type</span>
+          <span class="toggle-desc">Header style on your Discord profile</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-activity-type="0">Playing</button>
+          <button type="button" class="seg-btn" data-activity-type="2">Listening</button>
+          <button type="button" class="seg-btn" data-activity-type="3">Watching</button>
+          <button type="button" class="seg-btn" data-activity-type="5">Competing</button>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Member List</span>
+          <span class="toggle-desc">Text shown next to your name in servers</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-status-display="0">App</button>
+          <button type="button" class="seg-btn" data-status-display="1">State</button>
+          <button type="button" class="seg-btn" data-status-display="2">Details</button>
+        </div>
+      </div>
+
+      <div class="logo-picker-block">
+        <div class="toggle-text">
+          <span class="toggle-title">Logo Style</span>
+          <span class="toggle-desc">Choose which Antigravity icon appears on Discord</span>
+        </div>
+        <div class="logo-grid logo-grid-4" role="group" aria-label="Logo variant">
+          <button type="button" class="logo-card is-active" data-logo-variant="color">
+            <img src="/icons/agy_color_original.svg" alt="Full Color" />
+            <span>Color</span>
+          </button>
+          <button type="button" class="logo-card" data-logo-variant="white">
+            <img src="/icons/agy_white_original.svg" alt="White" />
+            <span>White</span>
+          </button>
+          <button type="button" class="logo-card" data-logo-variant="dark">
+            <img src="/icons/agy_dark_original.svg" alt="Light" />
+            <span>Light</span>
+          </button>
+          <button type="button" class="logo-card" data-logo-variant="auto" title="Matches Antigravity Dark/Light theme automatically">
+            <img id="auto-logo-img" src="/icons/agy_white_original.svg" alt="Auto Theme" />
+            <span>Auto</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Badge Icon Style</span>
+          <span class="toggle-desc">Single combined icon or Discord split badge</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-icon-mode="composite">Combined</button>
+          <button type="button" class="seg-btn" data-icon-mode="split">Split</button>
+        </div>
+      </div>
+
+      <label class="toggle-row divider-top">
+        <div class="toggle-text">
+          <span class="toggle-title">Plain Logo When Idle</span>
+          <span class="toggle-desc">Show clean Antigravity logo without grey badge while idle</span>
+        </div>
+        <input id="opt-plain-idle" type="checkbox" class="switch switch-sm" />
+      </label>
+    </section>
+
+    <!-- Tab 2: Text & Format Customization -->
+    <section class="card tab-panel hidden" data-tab-panel="format">
+      <div class="card-head">
+        <span class="card-label">Text &amp; Format</span>
+        <span id="format-status-tag" class="mini-tag">Default</span>
+      </div>
+
+      <div class="format-fields no-border">
+        <div class="field-group">
+          <span class="field-label">1-Click Template Gallery</span>
+          <div class="pill-row wrap-row">
+            <button type="button" class="state-chip" data-tpl-preset="minimal">Minimalist</button>
+            <button type="button" class="state-chip" data-tpl-preset="gitdev">Git Dev</button>
+            <button type="button" class="state-chip" data-tpl-preset="agentic">Agentic Flex</button>
+            <button type="button" class="state-chip" data-tpl-preset="zen">Zen</button>
+          </div>
+        </div>
+
+        <div class="two-col-fields">
+          <div class="field-group">
+            <label class="field-label" for="input-custom-idle">Idle Text</label>
+            <input id="input-custom-idle" type="text" class="text-input" maxlength="128" placeholder="Idle · Ready" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-custom-away">Away Text</label>
+            <input id="input-custom-away" type="text" class="text-input" maxlength="128" placeholder="Away · Stepping out" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-custom-blocked">Blocked Text</label>
+            <input id="input-custom-blocked" type="text" class="text-input" maxlength="128" placeholder="Blocked · Needs attention" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-custom-waiting">Waiting Text</label>
+            <input id="input-custom-waiting" type="text" class="text-input" maxlength="128" placeholder="Waiting for input" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-custom-working">Thinking / Working Fallback Text</label>
+          <input id="input-custom-working" type="text" class="text-input" maxlength="128" placeholder="Thinking..." autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-custom-large-img">Custom Icon URL (PNG/JPG/GIF, optional)</label>
+          <input id="input-custom-large-img" type="url" class="text-input" maxlength="256" placeholder="https://example.com/icon.png (empty = Antigravity logo)" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-tpl-details">Line 1 Template (optional)</label>
+          <input id="input-tpl-details" type="text" class="text-input" maxlength="160" placeholder="{action}" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-tpl-state">Line 2 Template (optional)</label>
+          <input id="input-tpl-state" type="text" class="text-input" maxlength="160" placeholder="Workspace: {workspace} ({branch}) · {stack} · {model}" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-tpl-large-text">Logo Hover Tooltip Template (optional)</label>
+          <input id="input-tpl-large-text" type="text" class="text-input" maxlength="160" placeholder="Google Antigravity · {mode} · {stack} · {model}" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-tpl-small-text">Small Badge Tooltip Template (Split/Custom Icon)</label>
+          <input id="input-tpl-small-text" type="text" class="text-input" maxlength="160" placeholder="Working · {action}" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="var-chips" aria-label="Insert template variable">
+          <button type="button" class="var-chip" data-tpl-var="{action}">{action}</button>
+          <button type="button" class="var-chip" data-tpl-var="{workspace}">{workspace}</button>
+          <button type="button" class="var-chip" data-tpl-var="{branch}">{branch}</button>
+          <button type="button" class="var-chip" data-tpl-var="{stack}">{stack}</button>
+          <button type="button" class="var-chip" data-tpl-var="{model}">{model}</button>
+          <button type="button" class="var-chip" data-tpl-var="{effort}">{effort}</button>
+          <button type="button" class="var-chip" data-tpl-var="{file}">{file}</button>
+          <button type="button" class="var-chip" data-tpl-var="{folder}">{folder}</button>
+          <button type="button" class="var-chip" data-tpl-var="{lang}">{lang}</button>
+          <button type="button" class="var-chip" data-tpl-var="{turns}">{turns}</button>
+          <button type="button" class="var-chip" data-tpl-var="{ctx}">{ctx}</button>
+          <button type="button" class="var-chip" data-tpl-var="{out}">{out}</button>
+          <button type="button" class="var-chip" data-tpl-var="{cache}">{cache}</button>
+          <button type="button" class="var-chip" data-tpl-var="{skill}">{skill}</button>
+          <button type="button" class="var-chip" data-tpl-var="{mode}">{mode}</button>
+          <button type="button" class="var-chip" data-tpl-var="{step}">{step}</button>
+          <button type="button" class="var-chip" data-tpl-var="{progress}">{progress}</button>
+          <button type="button" class="var-chip" data-tpl-var="{worktree}">{worktree}</button>
+          <button type="button" class="var-chip" data-tpl-var="{surface}">{surface}</button>
+          <button type="button" class="var-chip" data-tpl-var="{focus}">{focus}</button>
+        </div>
+        <div class="action-row">
+          <button id="btn-save-format" type="button" class="btn-primary">Save Format</button>
+          <button id="btn-clear-format" type="button" class="btn-ghost">Reset Format</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Privacy & Daily Controls -->
+    <section class="card tab-panel hidden" data-tab-panel="privacy">
+      <div class="card-head">
+        <span class="card-label">Privacy &amp; Controls</span>
+        <span id="active-ws-preset-tag" class="mini-tag hidden"></span>
+      </div>
+
+      <div class="segment-row no-border">
+        <div class="toggle-text">
+          <span class="toggle-title">Quick Preset</span>
+          <span class="toggle-desc">1-click visibility profile</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn" data-preset="full">Full</button>
+          <button type="button" class="seg-btn is-active" data-preset="balanced">Balanced</button>
+          <button type="button" class="seg-btn" data-preset="stealth">Stealth</button>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Timer Display</span>
+          <span class="toggle-desc">Uptime, session, per-task reset, or off</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-timer-mode="uptime">Uptime</button>
+          <button type="button" class="seg-btn" data-timer-mode="session">Session</button>
+          <button type="button" class="seg-btn" data-timer-mode="task">Task</button>
+          <button type="button" class="seg-btn" data-timer-mode="hidden">Off</button>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Temporary Snooze</span>
+          <span id="snooze-desc" class="toggle-desc">Quick pause &amp; auto-resume later</span>
+        </div>
+        <div class="pill-row">
+          <button type="button" class="state-chip" data-snooze-min="15">15m</button>
+          <button type="button" class="state-chip" data-snooze-min="30">30m</button>
+          <button type="button" class="state-chip" data-snooze-min="60">1h</button>
+          <button id="btn-snooze-resume" type="button" class="state-chip is-active hidden">Resume</button>
+        </div>
+      </div>
+
+      <label class="toggle-row divider-top">
+        <div class="toggle-text">
+          <span class="toggle-title">Auto-Away Status</span>
+          <span class="toggle-desc">Switch Idle to Away before Auto-Hide triggers</span>
+        </div>
+        <input id="opt-away" type="checkbox" class="switch" />
+      </label>
+
+      <div id="away-minutes-panel" class="sub-panel hidden">
+        <span class="sub-label">Away after:</span>
+        <div class="pill-row">
+          <button type="button" class="state-chip" data-away-min="3">3m</button>
+          <button type="button" class="state-chip is-active" data-away-min="5">5m</button>
+          <button type="button" class="state-chip" data-away-min="10">10m</button>
+          <button type="button" class="state-chip" data-away-min="15">15m</button>
+        </div>
+      </div>
+
+      <label class="toggle-row divider-top">
+        <div class="toggle-text">
+          <span class="toggle-title">Auto-Hide When Idle</span>
+          <span class="toggle-desc">Clear Discord status after AFK timeout</span>
+        </div>
+        <input id="opt-idle-hide" type="checkbox" class="switch" />
+      </label>
+
+      <div id="idle-minutes-panel" class="sub-panel hidden">
+        <span class="sub-label">Hide after:</span>
+        <div class="pill-row">
+          <button type="button" class="state-chip" data-idle-min="5">5m</button>
+          <button type="button" class="state-chip is-active" data-idle-min="15">15m</button>
+          <button type="button" class="state-chip" data-idle-min="30">30m</button>
+          <button type="button" class="state-chip" data-idle-min="60">60m</button>
+        </div>
+      </div>
+
+      <label class="toggle-row divider-top">
+        <div class="toggle-text">
+          <span class="toggle-title">Quiet Hours</span>
+          <span class="toggle-desc">Auto-clear Discord status during scheduled hours</span>
+        </div>
+        <input id="opt-quiet-hours" type="checkbox" class="switch" />
+      </label>
+
+      <div id="quiet-hours-panel" class="sub-panel hidden">
+        <span class="sub-label">Pause window:</span>
+        <div class="time-range-row">
+          <input id="input-quiet-start" type="time" class="time-input" value="09:00" />
+          <span class="sub-label">to</span>
+          <input id="input-quiet-end" type="time" class="time-input" value="17:00" />
+        </div>
+      </div>
+
+      <label class="toggle-row divider-top">
+        <div class="toggle-text">
+          <span class="toggle-title">Workspace Privacy Filter</span>
+          <span id="filter-desc-text" class="toggle-desc">Auto-redact listed folders, branch, stack &amp; links</span>
+        </div>
+        <input id="opt-blacklist" type="checkbox" class="switch" />
+      </label>
+
+      <div id="blacklist-panel" class="sub-panel vertical hidden">
+        <div class="filter-mode-row">
+          <span class="sub-label">Mode:</span>
+          <div class="segmented">
+            <button type="button" class="seg-btn is-active" data-filter-mode="blacklist">Blacklist</button>
+            <button type="button" class="seg-btn" data-filter-mode="allowlist">Allowlist</button>
+          </div>
+        </div>
+        <div class="input-row">
+          <input id="input-blacklist" type="text" class="text-input" placeholder="Folder or pattern (e.g. client-*)" autocomplete="off" spellcheck="false" />
+          <button id="btn-add-blacklist" type="button" class="btn-primary">Add</button>
+        </div>
+        <button id="btn-hide-current-ws" type="button" class="btn-ghost full-width hidden"></button>
+        <div id="blacklist-chips" class="chip-list"></div>
+      </div>
+
+      <details class="sub-details divider-top">
+        <summary class="sub-details-summary">
+          <span class="toggle-title">Workspace Aliases</span>
+          <span id="alias-count-tag" class="mini-tag">0</span>
+        </summary>
+        <div class="sub-panel vertical">
+          <span class="sub-hint">Rename a folder on Discord (e.g. client-app → Freelance Project).</span>
+          <div class="input-row">
+            <input id="input-alias-folder" type="text" class="text-input" maxlength="64" placeholder="Folder or client-*" autocomplete="off" spellcheck="false" />
+            <input id="input-alias-name" type="text" class="text-input" maxlength="64" placeholder="Display name" autocomplete="off" />
+            <button id="btn-add-alias" type="button" class="btn-primary">Add</button>
+          </div>
+          <div id="alias-chips" class="chip-list"></div>
+        </div>
+      </details>
+
+      <details class="sub-details divider-top">
+        <summary class="sub-details-summary">
+          <span class="toggle-title">Auto-Preset by Workspace</span>
+          <span id="ws-preset-count-tag" class="mini-tag">0</span>
+        </summary>
+        <div class="sub-panel vertical">
+          <span class="sub-hint">Auto-switch Full / Balanced / Stealth per folder or wildcard.</span>
+          <div class="input-row">
+            <input id="input-ws-preset-folder" type="text" class="text-input" maxlength="64" placeholder="Folder or work-*" autocomplete="off" spellcheck="false" />
+            <select id="select-ws-preset-mode" class="select-input" aria-label="Preset mode">
+              <option value="full">Full</option>
+              <option value="balanced">Balanced</option>
+              <option value="stealth" selected>Stealth</option>
+            </select>
+            <button id="btn-add-ws-preset" type="button" class="btn-primary">Add</button>
+          </div>
+          <div id="ws-preset-chips" class="chip-list"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Tab 4: System Diagnostics & Actions -->
+    <section class="card tab-panel hidden" data-tab-panel="system">
+      <div class="card-head">
+        <span class="card-label">Diagnostics &amp; Actions</span>
+        <span id="diag-version-tag" class="mini-tag">v1.0.0</span>
+      </div>
+
+      <div class="diag-grid no-border">
+        <div class="diag-row">
+          <span class="diag-key">Daemon</span>
+          <span id="diag-daemon" class="diag-val">Starting...</span>
+        </div>
+        <div class="diag-row">
+          <span class="diag-key">Status</span>
+          <span id="diag-status" class="diag-val">-</span>
+        </div>
+        <div class="diag-row">
+          <span class="diag-key">IPC Pipe</span>
+          <span id="diag-pipe" class="diag-val mono">-</span>
+        </div>
+        <div class="diag-row">
+          <span class="diag-key">Last Sync</span>
+          <span id="diag-last-sync" class="diag-val">-</span>
+        </div>
+        <div class="diag-row">
+          <span class="diag-key">Data Dir</span>
+          <span id="diag-data-dir" class="diag-val mono" title="">-</span>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Discord Pipe Slot</span>
+          <span class="toggle-desc">Choose client slot if running Stable + PTB/Canary</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-pipe-slot="auto">Auto</button>
+          <button type="button" class="seg-btn" data-pipe-slot="0">0</button>
+          <button type="button" class="seg-btn" data-pipe-slot="1">1</button>
+          <button type="button" class="seg-btn" data-pipe-slot="2">2</button>
+          <button type="button" class="seg-btn" data-pipe-slot="3">3</button>
+        </div>
+      </div>
+
+      <div class="segment-row">
+        <div class="toggle-text">
+          <span class="toggle-title">Sync Interval</span>
+          <span class="toggle-desc">Anti-flicker throttle for rapid tool calls</span>
+        </div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-sync-sec="3">3s</button>
+          <button type="button" class="seg-btn" data-sync-sec="5">5s</button>
+          <button type="button" class="seg-btn" data-sync-sec="10">10s</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-reconnect" type="button" class="btn-ghost">Reconnect</button>
+        <button id="btn-copy-debug" type="button" class="btn-ghost">Copy Debug</button>
+        <button id="btn-reset-defaults" type="button" class="btn-ghost btn-danger">Reset</button>
+      </div>
+
+      <div class="action-row">
+        <button id="btn-export-config" type="button" class="btn-ghost">Export Config</button>
+        <button id="btn-import-config" type="button" class="btn-ghost">Import Config</button>
+        <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <details class="sub-details divider-top">
+        <summary class="sub-details-summary">
+          <span class="toggle-title">Raw IPC Payload</span>
+          <span class="mini-tag">SET_ACTIVITY</span>
+        </summary>
+        <pre id="diag-raw-payload" class="raw-json">{}</pre>
+      </details>
+
+      <details class="sub-details divider-top">
+        <summary class="sub-details-summary">
+          <span class="toggle-title">Recent Sync Log</span>
+          <span id="diag-log-count" class="mini-tag">0</span>
+        </summary>
+        <div id="diag-sync-log" class="sync-log"></div>
+      </details>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
